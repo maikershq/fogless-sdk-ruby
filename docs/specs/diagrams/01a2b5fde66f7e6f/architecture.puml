@@ -1,0 +1,28 @@
+@startuml
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName sans-serif
+skinparam componentStyle rectangle
+
+actor "Ruby / Rails App" as Caller
+package "fogless-sdk (Ruby stdlib)" {
+  component "Fogless::Client" as Client
+  component "Net::HTTP Transport" as Http
+  component "OpenSSL Ed25519 Verifier" as Verify
+}
+
+cloud "fogless.xyz" {
+  interface "POST /api/rpc" as EpRpc
+  interface "POST /mcp (2026-07-28)" as EpMcp
+  interface "GET/POST /api/encoded/sql" as EpSql
+  interface "Public REST & /.well-known" as EpPub
+}
+
+Caller --> Client
+Client --> Http
+Client --> Verify
+Http --> EpRpc : Bearer fgl_...
+Http --> EpMcp : Bearer fgl_...
+Http --> EpSql : Bearer fgl_...
+Http --> EpPub : No key required
+@enduml
